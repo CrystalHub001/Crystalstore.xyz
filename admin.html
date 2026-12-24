@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crystal Hub — Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #09060f;
+      --bg-card: #130c20;
+      --border: #2a1b45;
+      --purple: #9d4edd;
+      --purple-glow: #c77dff;
+      --text-main: #f3e8ff;
+      --text-muted: #a78bfa;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Kanit', sans-serif;
+      background: radial-gradient(circle at top, #1f1037 0%, var(--bg-dark) 60%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 24px 16px;
+    }
+
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.2rem;
+    }
+
+    .brand img {
+      width: 32px;
+      height: 32px;
+      object-fit: contain;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    h1 { font-size: 1.4rem; margin-bottom: 6px; }
+    .muted { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 18px; }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      color: #ddd6fe;
+      margin-bottom: 6px;
+      margin-top: 14px;
+    }
+
+    input, textarea {
+      width: 100%;
+      background: #07040c;
+      border: 1px solid #3c2463;
+      border-radius: 10px;
+      color: #fff;
+      padding: 12px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    textarea {
+      font-family: 'JetBrains Mono', monospace;
+      min-height: 130px;
+      resize: vertical;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--purple-glow);
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    button, a.btn-link {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 18px;
+      font-family: 'Kanit', sans-serif;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--purple), #6b21a8);
+      color: #fff;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .status {
+      margin-top: 14px;
+      font-size: 0.9rem;
+      min-height: 22px;
+      color: var(--purple-glow);
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">
+        <img src="icon.png" alt="Crystal Hub" />
+        <span>Crystal Hub Admin</span>
+      </div>
+      <a class="btn-link btn-ghost" href="/">กลับหน้าบ้าน</a>
+    </div>
+
+    <!-- กล่องล็อกอิน -->
+    <div class="card" id="loginCard">
+      <h1>เข้าสู่ระบบหลังบ้าน</h1>
+      <p class="muted">ล็อกอินด้วยบัญชีแอดมินจาก Supabase Auth</p>
+
+      <label for="email">อีเมล</label>
+      <input id="email" type="email" placeholder="admin@example.com" autocomplete="username" />
+
+      <label for="password">รหัสผ่าน</label>
+      <input id="password" type="password" placeholder="••••••••" autocomplete="current-password" />
+
+      <div class="row">
+        <button class="btn-primary" id="loginBtn" type="button">เข้าสู่ระบบ</button>
+      </div>
+      <div class="status" id="loginStatus"></div>
+    </div>
+
+    <!-- กล่องจัดการสคริปต์ -->
+    <div class="card hidden" id="panelCard">
+      <h1>จัดการสคริปต์หลัก</h1>
+      <p class="muted" id="userEmail"></p>
+
+      <label for="titleInput">ชื่อสคริปต์</label>
+      <input id="titleInput" type="text" placeholder="Crystal Hub Main Script" />
+
+      <label for="codeInput">โค้ดสคริปต์ (Loadstring)</label>
+      <textarea id="codeInput"></textarea>
+
+      <div class="row">
+        <button class="btn-primary" id="saveBtn" type="button">บันทึกสคริปต์</button>
+        <button class="btn-ghost" id="logoutBtn" type="button">ออกจากระบบ</button>
+      </div>
+      <div class="status" id="panelStatus"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+    // ใส่ค่าจาก Supabase -> Project Settings -> Data API
+    const SUPABASE_URL = 'YOUR_SUPABASE_URL';
+    const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const loginCard = document.getElementById('loginCard');
+    const panelCard = document.getElementById('panelCard');
+    const loginStatus = document.getElementById('loginStatus');
+    const panelStatus = document.getElementById('panelStatus');
+    const userEmail = document.getElementById('userEmail');
+    const titleInput = document.getElementById('titleInput');
+    const codeInput = document.getElementById('codeInput');
+
+    async function loadScript() {
+      panelStatus.textContent = 'กำลังโหลดข้อมูล...';
+      const { data, error } = await supabase
+        .from('scripts')
+        .select('title, code')
+        .eq('id', 'main')
+        .single();
+
+      if (error) {
+        panelStatus.textContent = 'โหลดไม่สำเร็จ: ' + error.message;
+        return;
+      }
+
+      titleInput.value = data.title || '';
+      codeInput.value = data.code || '';
+      panelStatus.textContent = '';
+    }
+
+    async function syncUI(session) {
+      if (session?.user) {
+        loginCard.classList.add('hidden');
+        panelCard.classList.remove('hidden');
+        userEmail.textContent = `ล็อกอินอยู่: ${session.user.email}`;
+        await loadScript();
+      } else {
+        panelCard.classList.add('hidden');
+        loginCard.classList.remove('hidden');
+      }
+    }
+
+    document.getElementById('loginBtn').addEventListener('click', async () => {
+      loginStatus.textContent = 'กำลังเข้าสู่ระบบ...';
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) {
+        loginStatus.textContent = 'เข้าสู่ระบบไม่สำเร็จ: ' + error.message;
+        return;
+      }
+      loginStatus.textContent = '';
+      await syncUI(data.session);
+    });
+
+    document.getElementById('saveBtn').addEventListener('click', async () => {
+      panelStatus.textContent = 'กำลังบันทึก...';
+      const payload = {
+        id: 'main',
+        title: titleInput.value.trim() || 'Crystal Hub Script',
+        code: codeInput.value.trim(),
+        updated_at: new Date().toISOString()
+      };
+
+      const { error } = await supabase
+        .from('scripts')
+        .upsert(payload, { onConflict: 'id' });
+
+      if (error) {
+        panelStatus.textContent = 'บันทึกไม่สำเร็จ: ' + error.message;
+        return;
+      }
+      panelStatus.textContent = 'บันทึกเรียบร้อย!';
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      await supabase.auth.signOut();
+      await syncUI(null);
+    });
+
+    const { data: { session } } = await supabase.auth.getSession();
+    await syncUI(session);
+
+    supabase.auth.onAuthStateChange((_event, nextSession) => {
+      syncUI(nextSession);
+    });
+  </script>
+</body>
+</html>
