@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Crystal Hub — Script</title>
+  <link rel="icon" type="image/png" href="logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
   <style>
@@ -252,7 +253,7 @@
 
   <section id="script" class="section">
     <div class="script-card">
-      <h2>Get Script</h2>
+      <h2 id="scriptTitle">Get Script</h2>
       <div class="code-box" id="scriptText">loadstring(game:HttpGet("https://obfuscator.crystalhub-carzy.workers.dev/"))()</div>
       <button class="btn-copy" id="copyBtn" onclick="copyScript()">คัดลอกสคริปต์ (Copy)</button>
     </div>
@@ -270,7 +271,7 @@
       </div>
       <div class="feature-item">
         <h3>🔄 อัปเดตจากหลังบ้าน</h3>
-        <p>สามารถต่อเข้ากับ Supabase เพื่อเปลี่ยนลิงก์สคริปต์จากหน้า Admin ได้ในอนาคต</p>
+        <p>ดึงลิงก์สคริปต์ล่าสุดจาก Supabase ที่แก้ผ่านหน้า Admin ได้ทันที</p>
       </div>
     </div>
   </section>
@@ -291,28 +292,30 @@
     }
   </script>
   <script type="module">
-  import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
-  const SUPABASE_URL = 'https://jjupaymyjravteykgcmn.supabase.co';
-  const SUPABASE_ANON_KEY = 'sb_publishable_pFtaqROLOeAIP3kEgl_dTg_pVzc1ngj';
+    const SUPABASE_URL = 'https://jjupaymyjravteykgcmn.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_pFtaqROLOeAIP3kEgl_dTg_pVzc1ngj';
 
-  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-  async function syncScriptFromSupabase() {
-    const { data, error } = await supabase
-      .from('scripts')
-      .select('title, code')
-      .eq('id', 'main')
-      .single();
+    async function syncScriptFromSupabase() {
+      const { data, error } = await supabase
+        .from('scripts')
+        .select('title, code')
+        .eq('id', 'main')
+        .single();
 
-    if (error || !data?.code) return;
+      if (error) return;
 
-    const codeEl = document.getElementById('scriptText');
-    if (codeEl) codeEl.textContent = data.code;
-  }
+      const titleEl = document.getElementById('scriptTitle');
+      if (titleEl && data?.title) titleEl.textContent = data.title;
 
-  syncScriptFromSupabase();
-</script>
+      const codeEl = document.getElementById('scriptText');
+      if (codeEl && data?.code) codeEl.textContent = data.code;
+    }
 
+    syncScriptFromSupabase();
+  </script>
 </body>
 </html>
