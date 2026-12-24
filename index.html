@@ -431,37 +431,30 @@
     }
   </script>
 
-  <script type="module">
-    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+    <script>
+    (async () => {
+      const titleEl = document.getElementById('scriptTitle');
+      const codeEl = document.getElementById('scriptText');
+      const verEl = document.getElementById('versionTag');
 
-    const SUPABASE_URL = 'https://jjupaymyjravteykgcmn.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_pFtaqROLOeAIP3kEgl_dTg_pVzc1ngj';
+      try {
+        const res = await fetch('/api/script', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
 
-    const titleEl = document.getElementById('scriptTitle');
-    const codeEl = document.getElementById('scriptText');
-    const verEl = document.getElementById('versionTag');
-
-    try {
-      const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-      const { data, error } = await supabase
-        .from('scripts')
-        .select('title, code, updated_at')
-        .eq('id', 'main')
-        .single();
-
-      if (!error && data?.code) {
-        if (data.title) titleEl.textContent = data.title;
-        codeEl.textContent = data.code;
-        if (data.updated_at) {
+        if (data?.title && titleEl) titleEl.textContent = data.title;
+        if (data?.code && codeEl) codeEl.textContent = data.code;
+        if (data?.updated_at && verEl) {
           const d = new Date(data.updated_at);
           if (!Number.isNaN(d.getTime())) {
             verEl.textContent = d.toLocaleDateString('th-TH', { day: '2-digit', month: 'short' });
           }
         }
+      } catch {
+        // ใช้ค่าเริ่มต้นเงียบๆ
       }
-    } catch {
-      // ใช้ค่าเริ่มต้นเงียบๆ
-    }
+    })();
   </script>
+
 </body>
 </html>
