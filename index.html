@@ -3,319 +3,465 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Crystal Hub — Script</title>
+  <title>Crystal Hub</title>
   <link rel="icon" type="image/png" href="logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-dark: #09060f;
-      --bg-card: #130c20;
-      --border: #2a1b45;
-      --purple: #9d4edd;
-      --purple-glow: #c77dff;
-      --text-main: #f3e8ff;
-      --text-muted: #a78bfa;
+      --bg: #08050e;
+      --surface: #110b1d;
+      --surface-2: #170f28;
+      --line: rgba(196, 167, 255, 0.14);
+      --line-strong: rgba(196, 167, 255, 0.28);
+      --accent: #a855f7;
+      --accent-soft: #d8b4fe;
+      --ink: #f5f0ff;
+      --muted: #a899c7;
+      --ok: #34d399;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
 
     body {
       font-family: 'Kanit', sans-serif;
-      background: radial-gradient(circle at top, #1f1037 0%, var(--bg-dark) 55%);
-      color: var(--text-main);
+      background:
+        radial-gradient(900px 420px at 50% -80px, rgba(168, 85, 247, 0.22), transparent 65%),
+        radial-gradient(600px 360px at 85% 25%, rgba(109, 40, 217, 0.14), transparent 60%),
+        var(--bg);
+      color: var(--ink);
       min-height: 100vh;
-      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      position: relative;
     }
 
-    /* Navbar */
-    nav {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      max-width: 1100px;
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.035;
+      background-image: radial-gradient(#ffffff 0.6px, transparent 0.6px);
+      background-size: 3px 3px;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 960px;
       margin: 0 auto;
-      padding: 20px;
+      padding: 0 20px;
+    }
+
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(14px);
+      background: rgba(8, 5, 14, 0.72);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .nav-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
     }
 
     .brand {
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 10px;
-      font-size: 1.3rem;
-      font-weight: 700;
-      color: var(--text-main);
+      color: var(--ink);
       text-decoration: none;
+      font-weight: 600;
+      font-size: 1.08rem;
+      letter-spacing: 0.01em;
     }
 
     .brand img {
-      width: 36px;
-      height: 36px;
+      width: 30px;
+      height: 30px;
       object-fit: contain;
-      filter: drop-shadow(0 0 8px rgba(157, 78, 221, 0.7));
+      border-radius: 7px;
     }
 
     .nav-links {
       display: flex;
-      gap: 20px;
+      align-items: center;
+      gap: 22px;
     }
 
     .nav-links a {
-      color: var(--text-muted);
+      color: var(--muted);
       text-decoration: none;
-      font-size: 0.95rem;
-      transition: color 0.2s;
+      font-size: 0.92rem;
+      transition: color 0.18s ease;
     }
 
-    .nav-links a:hover {
-      color: #fff;
-    }
+    .nav-links a:hover { color: var(--ink); }
 
-    /* Hero Section */
     .hero {
+      padding: 72px 0 44px;
       text-align: center;
-      max-width: 800px;
-      margin: 60px auto 40px;
-      padding: 0 20px;
     }
 
-    .hero-logo {
-      width: 130px;
-      height: 130px;
+    .logo-frame {
+      width: 112px;
+      height: 112px;
+      margin: 0 auto 22px;
+      border-radius: 28px;
+      background: linear-gradient(180deg, rgba(168, 85, 247, 0.14), rgba(17, 11, 29, 0.85));
+      border: 1px solid var(--line-strong);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .logo-frame img {
+      width: 74px;
+      height: 74px;
       object-fit: contain;
-      margin-bottom: 20px;
-      filter: drop-shadow(0 0 25px rgba(199, 125, 255, 0.55));
-      animation: float 3.5s ease-in-out infinite;
     }
 
-    @keyframes float {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-10px); }
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 4px 14px;
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
       border-radius: 999px;
-      background: rgba(157, 78, 221, 0.15);
-      border: 1px solid rgba(199, 125, 255, 0.35);
-      color: var(--purple-glow);
-      font-size: 0.85rem;
-      margin-bottom: 16px;
+      background: rgba(52, 211, 153, 0.08);
+      border: 1px solid rgba(52, 211, 153, 0.25);
+      color: #a7f3d0;
+      font-size: 0.82rem;
+      margin-bottom: 18px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 10px rgba(52, 211, 153, 0.8);
     }
 
     h1 {
-      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-size: clamp(2.1rem, 5vw, 3.25rem);
       font-weight: 700;
-      margin-bottom: 12px;
-      background: linear-gradient(90deg, #ffffff, #c77dff, #9d4edd);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.02em;
+      line-height: 1.12;
+      margin-bottom: 14px;
     }
 
     .hero p {
-      color: #c4b5fd;
-      font-size: 1.05rem;
-      margin-bottom: 28px;
+      max-width: 540px;
+      margin: 0 auto 28px;
+      color: var(--muted);
+      font-size: 1rem;
+      font-weight: 300;
     }
+
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 11px;
+      font-family: 'Kanit', sans-serif;
+      font-size: 0.94rem;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
 
     .btn-primary {
-      display: inline-block;
-      background: linear-gradient(135deg, var(--purple), #6b21a8);
+      background: var(--accent);
       color: #fff;
-      padding: 12px 28px;
-      border-radius: 10px;
-      text-decoration: none;
+      box-shadow: 0 8px 24px rgba(168, 85, 247, 0.28);
+    }
+
+    .btn-primary:hover { background: #9333ea; }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--line);
+    }
+
+    .btn-secondary:hover { border-color: var(--line-strong); background: var(--surface-2); }
+
+    .section { padding: 24px 0 36px; }
+
+    .card {
+      background: linear-gradient(180deg, rgba(23, 15, 40, 0.92), rgba(14, 9, 24, 0.96));
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .card-head h2 {
+      font-size: 1.15rem;
       font-weight: 600;
-      box-shadow: 0 0 20px rgba(157, 78, 221, 0.45);
-      transition: transform 0.15s, box-shadow 0.2s;
     }
 
-    .btn-primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 0 28px rgba(199, 125, 255, 0.65);
-    }
-
-    /* Script Box Section */
-    .section {
-      max-width: 900px;
-      margin: 60px auto;
-      padding: 0 20px;
-    }
-
-    .script-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 28px;
-      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
-    }
-
-    .script-card h2 {
-      font-size: 1.4rem;
-      margin-bottom: 16px;
-      color: #fff;
-    }
-
-    .code-box {
-      background: #07040c;
-      border: 1px solid #3c2463;
-      border-radius: 10px;
-      padding: 16px;
+    .version-tag {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.9rem;
-      color: #e9d5ff;
-      overflow-x: auto;
-      white-space: nowrap;
-      margin-bottom: 16px;
-    }
-
-    .btn-copy {
-      background: var(--purple);
-      color: #fff;
-      border: none;
-      padding: 10px 22px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      padding: 4px 10px;
       border-radius: 8px;
-      font-family: 'Kanit', sans-serif;
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.2s, transform 0.1s;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--line);
     }
 
-    .btn-copy:hover {
-      background: var(--purple-glow);
-      color: #09060f;
-    }
-
-    .btn-copy:active {
-      transform: scale(0.97);
-    }
-
-    /* Features Grid */
-    .features {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 16px;
-      margin-top: 24px;
-    }
-
-    .feature-item {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
+    .code-wrap {
+      position: relative;
+      background: #06040b;
+      border: 1px solid rgba(196, 167, 255, 0.16);
       border-radius: 12px;
-      padding: 20px;
+      padding: 15px 16px;
+      margin-bottom: 14px;
+      overflow-x: auto;
     }
 
-    .feature-item h3 {
-      color: var(--purple-glow);
-      font-size: 1.05rem;
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.86rem;
+      color: #ede9fe;
+      white-space: nowrap;
+      display: block;
+    }
+
+    .card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .hint {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .feat {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      padding: 20px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .feat:hover {
+      border-color: var(--line-strong);
+      transform: translateY(-2px);
+    }
+
+    .feat-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--accent-soft);
+      opacity: 0.85;
+      margin-bottom: 8px;
+    }
+
+    .feat h3 {
+      font-size: 1rem;
+      font-weight: 600;
       margin-bottom: 6px;
     }
 
-    .feature-item p {
-      color: #b7a6d6;
-      font-size: 0.9rem;
+    .feat p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-weight: 300;
     }
 
     footer {
-      text-align: center;
-      padding: 40px 20px;
-      color: #6d5a91;
-      font-size: 0.85rem;
+      border-top: 1px solid var(--line);
+      margin-top: 48px;
+      padding: 26px 0 36px;
+      color: var(--muted);
+      font-size: 0.84rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 760px) {
+      .grid { grid-template-columns: 1fr; }
+      .hero { padding-top: 52px; }
+      .card { padding: 18px; }
     }
   </style>
 </head>
 <body>
-
   <nav>
-    <a href="#" class="brand">
-      <img src="logo.png" alt="Crystal Hub Logo" />
-      <span>Crystal Hub</span>
-    </a>
-    <div class="nav-links">
-      <a href="#script">สคริปต์</a>
-      <a href="#features">ฟีเจอร์</a>
+    <div class="nav-inner">
+      <a href="#" class="brand">
+        <img src="logo.png" alt="Crystal Hub" />
+        <span>Crystal Hub</span>
+      </a>
+      <div class="nav-links">
+        <a href="#script">สคริปต์</a>
+        <a href="#features">จุดเด่น</a>
+      </div>
     </div>
   </nav>
 
-  <header class="hero">
-    <img src="logo.png" alt="Crystal Hub" class="hero-logo" />
-    <div><span class="badge">● ออนไลน์ พร้อมใช้งาน</span></div>
-    <h1>Crystal Hub</h1>
-    <p>หน้าเว็บแจกสคริปต์ดีไซน์ม่วงดำ คัดลอกใช้งานได้ทันทีในคลิกเดียว</p>
-    <a href="#script" class="btn-primary">ไปที่สคริปต์</a>
-  </header>
-
-  <section id="script" class="section">
-    <div class="script-card">
-      <h2 id="scriptTitle">Get Script</h2>
-      <div class="code-box" id="scriptText">loadstring(game:HttpGet("https://obfuscator.crystalhub-carzy.workers.dev/"))()</div>
-      <button class="btn-copy" id="copyBtn" onclick="copyScript()">คัดลอกสคริปต์ (Copy)</button>
-    </div>
-  </section>
-
-  <section id="features" class="section">
-    <div class="features">
-      <div class="feature-item">
-        <h3>⚡ ใช้งานง่าย</h3>
-        <p>คัดลอกสคริปต์จากหน้าเว็บไปวางได้ทันทีในคลิกเดียว</p>
+  <main class="container">
+    <header class="hero">
+      <div class="logo-frame">
+        <img src="logo.png" alt="Crystal Hub Logo" />
       </div>
-      <div class="feature-item">
-        <h3>🟣 ธีม Crystal Hub</h3>
-        <p>ออกแบบโทนม่วง-ดำ พร้อมโลโก้คริสตัล รองรับทั้งมือถือและคอมพิวเตอร์</p>
+      <div class="pill"><span class="dot"></span>พร้อมใช้งาน</div>
+      <h1>Crystal Hub</h1>
+      <p>คัดลอกสคริปต์เวอร์ชันล่าสุดไปวางใช้งานได้ทันที รองรับทั้งมือถือและคอมพิวเตอร์</p>
+      <div class="hero-actions">
+        <a href="#script" class="btn btn-primary">รับสคริปต์</a>
+        <a href="#features" class="btn btn-secondary">จุดเด่น</a>
       </div>
-      <div class="feature-item">
-        <h3>🔄 อัปเดตจากหลังบ้าน</h3>
-        <p>ดึงลิงก์สคริปต์ล่าสุดจาก Supabase ที่แก้ผ่านหน้า Admin ได้ทันที</p>
-      </div>
-    </div>
-  </section>
+    </header>
 
-  <footer>
-    © 2026 Crystal Hub. All rights reserved.
-  </footer>
+    <section id="script" class="section">
+      <div class="card">
+        <div class="card-head">
+          <h2 id="scriptTitle">Get Script</h2>
+          <span class="version-tag" id="versionTag">v1.0</span>
+        </div>
+
+        <div class="code-wrap">
+          <code id="scriptText">loadstring(game:HttpGet("https://obfuscator.crystalhub-carzy.workers.dev/"))()</code>
+        </div>
+
+        <div class="card-foot">
+          <span class="hint">วางโค้ดนี้ใน Executor ของคุณได้เลย</span>
+          <button class="btn btn-primary" id="copyBtn" type="button" onclick="copyScript()">คัดลอกโค้ด</button>
+        </div>
+      </div>
+
+      <div id="features" class="grid">
+        <article class="feat">
+          <div class="feat-num">01</div>
+          <h3>คัดลอกง่าย</h3>
+          <p>กดปุ่มเดียวได้โค้ดครบ ไม่ต้องเสียเวลาลากคลุมเอง</p>
+        </article>
+        <article class="feat">
+          <div class="feat-num">02</div>
+          <h3>อัปเดตต่อเนื่อง</h3>
+          <p>ปรับปรุงลิงก์และรายละเอียดให้ตรงกับเวอร์ชันปัจจุบันเสมอ</p>
+        </article>
+        <article class="feat">
+          <div class="feat-num">03</div>
+          <h3>พร้อมสำรอง</h3>
+          <p>เปิดใช้งานได้ต่อเนื่องแม้สัญญาณเครือข่ายแกว่ง</p>
+        </article>
+      </div>
+    </section>
+
+    <footer>
+      <span>© 2026 Crystal Hub</span>
+      <span>All rights reserved.</span>
+    </footer>
+  </main>
 
   <script>
     function copyScript() {
       const text = document.getElementById('scriptText').innerText;
-      navigator.clipboard.writeText(text).then(() => {
-        const btn = document.getElementById('copyBtn');
-        const original = btn.innerText;
-        btn.innerText = 'คัดลอกแล้ว!';
-        setTimeout(() => btn.innerText = original, 2000);
-      });
+      const btn = document.getElementById('copyBtn');
+      const done = () => {
+        btn.textContent = 'คัดลอกแล้ว';
+        setTimeout(() => { btn.textContent = 'คัดลอกโค้ด'; }, 1800);
+      };
+
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+
+      function fallbackCopy() {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        done();
+      }
     }
   </script>
+
   <script type="module">
     import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
     const SUPABASE_URL = 'https://jjupaymyjravteykgcmn.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_pFtaqROLOeAIP3kEgl_dTg_pVzc1ngj';
 
-    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const titleEl = document.getElementById('scriptTitle');
+    const codeEl = document.getElementById('scriptText');
+    const verEl = document.getElementById('versionTag');
 
-    async function syncScriptFromSupabase() {
+    try {
+      const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
       const { data, error } = await supabase
         .from('scripts')
-        .select('title, code')
+        .select('title, code, updated_at')
         .eq('id', 'main')
         .single();
 
-      if (error) return;
-
-      const titleEl = document.getElementById('scriptTitle');
-      if (titleEl && data?.title) titleEl.textContent = data.title;
-
-      const codeEl = document.getElementById('scriptText');
-      if (codeEl && data?.code) codeEl.textContent = data.code;
+      if (!error && data?.code) {
+        if (data.title) titleEl.textContent = data.title;
+        codeEl.textContent = data.code;
+        if (data.updated_at) {
+          const d = new Date(data.updated_at);
+          if (!Number.isNaN(d.getTime())) {
+            verEl.textContent = d.toLocaleDateString('th-TH', { day: '2-digit', month: 'short' });
+          }
+        }
+      }
+    } catch {
+      // ใช้ค่าเริ่มต้นเงียบๆ
     }
-
-    syncScriptFromSupabase();
   </script>
 </body>
 </html>
